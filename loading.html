@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finding Your Match</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+        }
+        .spinner {
+            border-top-color: #f43f5e;
+            animation: spin 1s infinite linear;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .progress-bar {
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        .fade-in {
+            animation: fadeIn 0.8s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .phase-indicator {
+            transition: all 0.5s ease;
+        }
+        .phase-active {
+            background: linear-gradient(135deg, #f43f5e, #ec4899);
+            color: white;
+            transform: scale(1.05);
+        }
+        .phase-completed {
+            background: #10b981;
+            color: white;
+        }
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+    <div class="bg-white p-8 rounded-2xl shadow-xl max-w-lg w-full text-center">
+        <div class="flex flex-col items-center">
+            <!-- Phase Indicators -->
+            <div class="flex space-x-4 mb-8">
+                <div id="phase1" class="phase-indicator phase-active px-4 py-2 rounded-full text-sm font-semibold">
+                    <i class="fas fa-database mr-2"></i>
+                    Data Collection
+                </div>
+                <div id="phase2" class="phase-indicator bg-gray-200 text-gray-600 px-4 py-2 rounded-full text-sm font-semibold">
+                    <i class="fas fa-heart mr-2"></i>
+                    Matching
+                </div>
+            </div>
+
+            <!-- Main Spinner -->
+            <div class="spinner border-8 rounded-full h-24 w-24 mb-6"></div>
+            
+            <!-- Status Text -->
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Finding Your Perfect Match...</h1>
+            <p id="status-text" class="text-gray-600 mb-2">Collecting data from user profiles...</p>
+            <p id="time-remaining" class="text-sm text-gray-500 mb-6">Estimated time: <span id="countdown">30</span> seconds</p>
+            
+            <!-- Progress bar -->
+            <div class="w-full bg-gray-200 rounded-full h-3 mb-6">
+                <div id="progress" class="progress-bar bg-gradient-to-r from-rose-500 to-pink-500 h-3 rounded-full"></div>
+            </div>
+            
+            <!-- Current Phase Display -->
+            <div id="current-phase" class="bg-rose-50 border border-rose-200 rounded-lg p-4 mb-6 w-full">
+                <div class="flex items-center justify-center">
+                    <i id="phase-icon" class="fas fa-database text-rose-500 mr-3 text-xl pulse-dot"></i>
+                    <div>
+                        <h3 id="phase-title" class="font-semibold text-gray-800">Data Collection Phase</h3>
+                        <p id="phase-description" class="text-sm text-gray-600">Analyzing profiles and preferences from our database</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Status messages -->
+            <div id="status-messages" class="text-sm text-gray-500 space-y-3 text-left w-full">
+                <!-- Phase 1 Messages (0-20 seconds) -->
+                <div id="msg1" class="fade-in hidden flex items-center">
+                    <i class="fas fa-search text-blue-500 mr-2"></i>
+                    <span>Scanning user profiles in database...</span>
+                </div>
+                <div id="msg2" class="fade-in hidden flex items-center">
+                    <i class="fas fa-filter text-green-500 mr-2"></i>
+                    <span>Filtering profiles by gender preferences...</span>
+                </div>
+                <div id="msg3" class="fade-in hidden flex items-center">
+                    <i class="fas fa-chart-line text-purple-500 mr-2"></i>
+                    <span>Analyzing age and hobby compatibility...</span>
+                </div>
+                <div id="msg4" class="fade-in hidden flex items-center">
+                    <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                    <span>Data collection completed successfully!</span>
+                </div>
+                
+                <!-- Phase 2 Messages (20-30 seconds) -->
+                <div id="msg5" class="fade-in hidden flex items-center">
+                    <i class="fas fa-brain text-rose-500 mr-2"></i>
+                    <span>Running advanced matching algorithm...</span>
+                </div>
+                <div id="msg6" class="fade-in hidden flex items-center">
+                    <i class="fas fa-calculator text-indigo-500 mr-2"></i>
+                    <span>Calculating compatibility scores...</span>
+                </div>
+                <div id="msg7" class="fade-in hidden flex items-center">
+                    <i class="fas fa-heart text-rose-500 mr-2"></i>
+                    <span>Creating perfect matches...</span>
+                </div>
+                <div id="msg8" class="fade-in hidden flex items-center">
+                    <i class="fas fa-sparkles text-yellow-500 mr-2"></i>
+                    <span>Finalizing your match results...</span>
+                </div>
+            </div>
+
+            <!-- Fun Facts -->
+            <div id="fun-fact" class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-700">
+                <i class="fas fa-lightbulb mr-2"></i>
+                <span id="fact-text">Did you know? Our algorithm considers over 15 compatibility factors!</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let progress = 0;
+        let messageIndex = 0;
+        let currentPhase = 1;
+        let timeRemaining = 30;
+        let factIndex = 0;
+        
+        const phase1Messages = ['msg1', 'msg2', 'msg3', 'msg4'];
+        const phase2Messages = ['msg5', 'msg6', 'msg7', 'msg8'];
+        
+        const phase1Intervals = [3, 7, 12, 18]; // Show messages at these seconds
+        const phase2Intervals = [22, 25, 27, 29]; // Show messages at these seconds
+        
+        const funFacts = [
+            "Did you know? Our algorithm considers over 15 compatibility factors!",
+            "Fun fact: 73% of our users find their match within the first 3 attempts!",
+            "Interesting: Shared hobbies increase compatibility score by 40%!",
+            "Amazing: Our database processes 1000+ profiles per second!",
+            "Cool fact: Age proximity can boost your compatibility score by 15%!"
+        ];
+
+        // Update countdown timer
+        function updateCountdown() {
+            const countdownEl = document.getElementById('countdown');
+            if (timeRemaining > 0) {
+                countdownEl.textContent = timeRemaining;
+                timeRemaining--;
+            } else {
+                countdownEl.textContent = '0';
+            }
+        }
+
+        // Switch to Phase 2
+        function switchToPhase2() {
+            currentPhase = 2;
+            
+            // Update phase indicators
+            document.getElementById('phase1').classList.remove('phase-active');
+            document.getElementById('phase1').classList.add('phase-completed');
+            document.getElementById('phase2').classList.remove('bg-gray-200', 'text-gray-600');
+            document.getElementById('phase2').classList.add('phase-active');
+            
+            // Update phase display
+            document.getElementById('phase-icon').className = 'fas fa-heart text-rose-500 mr-3 text-xl pulse-dot';
+            document.getElementById('phase-title').textContent = 'Matching Phase';
+            document.getElementById('phase-description').textContent = 'Finding your perfect match using advanced algorithms';
+            document.getElementById('status-text').textContent = 'Running matching algorithms...';
+            
+            // Update current phase background
+            const currentPhaseEl = document.getElementById('current-phase');
+            currentPhaseEl.className = 'bg-pink-50 border border-pink-200 rounded-lg p-4 mb-6 w-full';
+        }
+
+        // Update progress and messages
+        function updateProgress() {
+            const progressBar = document.getElementById('progress');
+            const elapsedTime = 30 - timeRemaining;
+            
+            // Update progress bar (0-100% over 30 seconds)
+            progress = (elapsedTime / 30) * 100;
+            progressBar.style.width = Math.min(progress, 100) + '%';
+            
+            // Switch to Phase 2 at 20 seconds
+            if (elapsedTime === 20 && currentPhase === 1) {
+                switchToPhase2();
+            }
+            
+            // Show Phase 1 messages (0-20 seconds)
+            if (currentPhase === 1) {
+                phase1Intervals.forEach((interval, index) => {
+                    if (elapsedTime === interval && document.getElementById(phase1Messages[index])) {
+                        document.getElementById(phase1Messages[index]).classList.remove('hidden');
+                    }
+                });
+            }
+            
+            // Show Phase 2 messages (20-30 seconds)
+            if (currentPhase === 2) {
+                phase2Intervals.forEach((interval, index) => {
+                    if (elapsedTime === interval && document.getElementById(phase2Messages[index])) {
+                        document.getElementById(phase2Messages[index]).classList.remove('hidden');
+                    }
+                });
+            }
+        }
+
+        // Rotate fun facts
+        function rotateFunFact() {
+            const factEl = document.getElementById('fact-text');
+            factEl.style.opacity = '0';
+            setTimeout(() => {
+                factIndex = (factIndex + 1) % funFacts.length;
+                factEl.textContent = funFacts[factIndex];
+                factEl.style.opacity = '1';
+            }, 300);
+        }
+
+        // Start the matching process
+        function startMatching() {
+            fetch('/process_match')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Ensure progress reaches 100%
+                        const finalProgress = setInterval(() => {
+                            if (progress >= 100 && timeRemaining <= 0) {
+                                clearInterval(finalProgress);
+                                
+                                // Show completion message
+                                document.getElementById('status-text').textContent = 'Match process completed!';
+                                document.getElementById('time-remaining').innerHTML = '<span class="text-green-600">🎉 Ready to show results!</span>';
+                                
+                                setTimeout(() => {
+                                    window.location.href = data.redirect_url;
+                                }, 1500);
+                            }
+                        }, 100);
+                    } else {
+                        alert('Matching failed: ' + data.message);
+                        window.location.href = '/register';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred during matching. Please try again.');
+                    window.location.href = '/register';
+                });
+        }
+
+        // Initialize timers
+        const progressInterval = setInterval(updateProgress, 1000);
+        const countdownInterval = setInterval(updateCountdown, 1000);
+        const funFactInterval = setInterval(rotateFunFact, 8000);
+        
+        // Start the matching process
+        startMatching();
+
+        // Clean up intervals when page unloads
+        window.addEventListener('beforeunload', () => {
+            clearInterval(progressInterval);
+            clearInterval(countdownInterval);
+            clearInterval(funFactInterval);
+        });
+    </script>
+</body>
+</html>

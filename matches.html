@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Match</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+        }
+        .match-card {
+            animation: slideInUp 0.6s ease-out;
+        }
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .hobby-badge {
+            background: linear-gradient(135deg, #fce7f3 0%, #f3e8ff 100%);
+        }
+        .pulse-heart {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                {% if match %}
+                    🎉 Match Found!
+                {% else %}
+                    🔍 No Match Yet
+                {% endif %}
+            </h1>
+            <p class="text-gray-600">
+                {% if user_name %}Hello {{ user_name }}! {% endif %}
+                {% if match %}
+                    We found someone special for you
+                {% else %}
+                    Keep checking back for new matches
+                {% endif %}
+            </p>
+        </div>
+        
+        {% if match %}
+        <!-- Match Card -->
+        <div class="match-card bg-white rounded-2xl shadow-xl p-8 text-center border-2 border-rose-200 hover:shadow-2xl transition-all duration-300">
+            <div class="flex flex-col items-center">
+                <!-- Heart Icon -->
+                <div class="pulse-heart mb-6">
+                    <i class="fa-solid fa-heart text-8xl text-rose-500"></i>
+                </div>
+                
+                <!-- Match Info -->
+                <h2 class="text-4xl font-bold text-gray-800 mb-3">{{ match.name }}</h2>
+                
+                <div class="flex items-center justify-center space-x-4 mb-6">
+                    <div class="bg-rose-100 px-4 py-2 rounded-full">
+                        <span class="text-rose-700 font-semibold">{{ match.age }} years old</span>
+                    </div>
+                    <div class="bg-blue-100 px-4 py-2 rounded-full">
+                        <span class="text-blue-700 font-semibold capitalize">{{ match.gender }}</span>
+                    </div>
+                </div>
+                
+                <!-- Hobbies -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-3">Shared Interest</h3>
+                    <div class="hobby-badge px-6 py-3 rounded-full border border-purple-200">
+                        <i class="fas fa-star text-purple-500 mr-2"></i>
+                        <span class="text-purple-700 font-medium capitalize">{{ match.hobbies }}</span>
+                    </div>
+                </div>
+                
+                <!-- Compatibility Score -->
+                <div class="bg-gradient-to-r from-rose-50 to-purple-50 p-4 rounded-xl mb-6 border border-rose-200">
+                    <div class="flex items-center justify-center space-x-2">
+                        <i class="fas fa-star text-yellow-500"></i>
+                        <span class="text-gray-700 font-semibold">High Compatibility Match!</span>
+                        <i class="fas fa-star text-yellow-500"></i>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-1">Based on your preferences and interests</p>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="space-y-3 w-full">
+                    <button onclick="connectNow()" class="w-full bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold py-4 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg">
+                        <i class="fas fa-heart mr-2"></i>
+                        Connect Now
+                    </button>
+                    <button onclick="saveMatch()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 rounded-full transition-all duration-300">
+                        <i class="fas fa-bookmark mr-2"></i>
+                        Save for Later
+                    </button>
+                </div>
+                
+                <!-- Match Date -->
+                <div class="mt-4 text-xs text-gray-500">
+                    <i class="fas fa-clock mr-1"></i>
+                    Matched on {{ match.created_at.strftime('%B %d, %Y') if match.created_at else 'Today' }}
+                </div>
+            </div>
+        </div>
+        
+        {% else %}
+        <!-- No Match Found -->
+        <div class="text-center p-12 bg-white rounded-2xl shadow-xl border-2 border-gray-200">
+            <div class="mb-6">
+                <i class="fas fa-search text-6xl text-gray-400 mb-4"></i>
+                <h2 class="text-2xl font-bold text-gray-700 mb-2">No Match Found Yet</h2>
+                <p class="text-gray-600 mb-6">
+                    Don't worry! Our matchmaking algorithm is constantly working to find your perfect match. 
+                    More users are joining every day.
+                </p>
+            </div>
+            
+            <div class="space-y-3">
+                <button onclick="findNewMatch()" class="w-full bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 rounded-full transition-all duration-300">
+                    <i class="fas fa-refresh mr-2"></i>
+                    Try Again
+                </button>
+                <a href="/register" class="block w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 rounded-full transition-all duration-300">
+                    <i class="fas fa-user-edit mr-2"></i>
+                    Update Profile
+                </a>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Navigation -->
+        <div class="text-center mt-8">
+            <a href="/" class="text-gray-500 hover:text-rose-500 transition-colors duration-200">
+                <i class="fas fa-home mr-1"></i>
+                Back to Home
+            </a>
+            <span class="mx-4 text-gray-300">|</span>
+            <a href="/reset" class="text-gray-500 hover:text-rose-500 transition-colors duration-200">
+                <i class="fas fa-sign-out-alt mr-1"></i>
+                Start Over
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function connectNow() {
+            // In a real app, this would open messaging or contact functionality
+            alert('🎉 Great choice! In a real app, this would open a chat or contact method with your match.');
+        }
+        
+        function saveMatch() {
+            alert('💾 Match saved! You can find it in your saved matches.');
+        }
+        
+        function findNewMatch() {
+            if (confirm('This will reset your current matching status. Are you sure?')) {
+                window.location.href = '/reset';
+            }
+        }
+        
+        // Add some interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            const matchCard = document.querySelector('.match-card');
+            if (matchCard) {
+                matchCard.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                
+                matchCard.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            }
+        });
+    </script>
+</body>
+</html>
